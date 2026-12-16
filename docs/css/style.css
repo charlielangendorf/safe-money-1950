@@ -73,7 +73,23 @@ h2 [data-num] { font: inherit; }
 h1 { font-size: clamp(2rem, 1.3rem + 2.9vw, 3.2rem); line-height: 1.1; font-weight: 600; letter-spacing: -.018em; }
 .hero-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; margin-top: var(--s1); }
 @media (min-width: 60rem) { .hero { grid-template-columns: auto minmax(0, 1fr); } }
-#cards { padding-top: var(--s5); }
+
+/* Chapter openers */
+.chapter { max-width: none; margin-top: var(--s6); padding-block: var(--s5) var(--s4); background: var(--card); display: grid; gap: var(--s1); }
+.chapter > * { width: 100%; max-width: calc(78rem - 2 * var(--edge)); margin-inline: auto; }
+.chapter-count { font: 500 1rem var(--mono); color: #6B5B38; }
+.chapter h2 { font-size: clamp(2.4rem, 1.5rem + 3.8vw, 4.25rem); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
+.chapter p:not(.chapter-count) { font-size: 1.25rem; line-height: 1.45; }
+.punch-row { margin-top: var(--s3); }
+.punch-row svg { display: block; width: 100%; }
+.punch-row .slot { fill: none; stroke: #C2AF82; }
+.punch-row .slot.on { fill: #2B2620; stroke: #2B2620; }
+.punch { transition: fill-opacity .12s, stroke .12s; }
+.pre .punch { fill-opacity: 0; transition: none; }
+.punch-row.pre .punch.on { stroke: #C2AF82; }
+.race-grid .pre .punch.on { stroke: var(--slate-2); }
+.hero + .chapter { margin-top: var(--s5); }
+.chapter + section { padding-top: var(--s5); }
 
 /* Controls */
 button, select, input { font: inherit; color: inherit; }

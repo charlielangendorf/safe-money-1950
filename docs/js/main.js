@@ -7,6 +7,7 @@ import education from "./education.js";
 import kinds from "./kinds.js";
 import calculator from "./calculator.js";
 import race from "./race.js";
+import { holes } from "./charts.js";
 
 const FILES = ["asset_rates", "by_income_decile", "concentration", "explorer", "edu_by_income", "ame", "asset_college_effects",
   "stock_type_model", "college_business", "model_coefficients", "race_counterfactual", "region", "war_bonds", "card_layout"];
@@ -26,19 +27,27 @@ await Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 1
 document.querySelectorAll("[data-num]").forEach(n => {
   try { n.textContent = numberFor(data, n.dataset.num); } catch (err) { console.error(err); }   // the page text already holds the number
 });
-for (const section of [punchcard, assets, income, explorer, education, kinds, calculator, race]) {
+// Each chapter punches its own quarter of a 40-column row.
+function chapters() {
+  document.querySelectorAll(".punch-row").forEach(el => {
+    const n = Number(el.dataset.chapter);
+    holes(el, { total: 40, columns: 40, filled: n * 10, from: (n - 1) * 10, step: 55, label: `Chapter ${n} of 4` });
+  });
+}
+for (const section of [chapters, punchcard, assets, income, explorer, education, kinds, calculator, race]) {
   try { section(data); } catch (err) { console.error(err); }   // one broken chart must not take down the rest
 }
 
 // Drawing the charts can move the page, so settle on the linked section again.
 if (/^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
 
-// Mark the current section in the nav.
+// Mark the current chapter in the nav. Sections without a link of their own belong to the last one above.
 const strip = document.querySelector(".bar-links"), links = [...strip.querySelectorAll("a")];
+const home = new Map();
 const spy = new IntersectionObserver(entries => entries.forEach(e => {
   if (!e.isIntersecting) return;
   for (const a of links) {
-    const here = a.hash === `#${e.target.id}`;
+    const here = a.hash === home.get(e.target);
     a.toggleAttribute("aria-current", here);
     if (here) {
       a.setAttribute("aria-current", "true");
@@ -46,4 +55,9 @@ const spy = new IntersectionObserver(entries => entries.forEach(e => {
     }
   }
 }), { rootMargin: "-30% 0px -65% 0px" });
-document.querySelectorAll("#top, main section[id]").forEach(s => spy.observe(s));
+let current = "#top";
+document.querySelectorAll("#top, .chapter, main section[id]").forEach(s => {
+  if (s.id === "top" || links.some(a => a.hash === `#${s.id}`)) current = `#${s.id}`;
+  home.set(s, current);
+  spy.observe(s);
+});

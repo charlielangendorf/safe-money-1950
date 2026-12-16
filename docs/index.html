@@ -20,10 +20,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/style.css?v=8b92e874">
+<link rel="stylesheet" href="css/style.css?v=f38e3aa0">
 <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script type="importmap">{"imports":{"./js/assets.js":"./js/assets.js?v=8b92e874","./js/calculator.js":"./js/calculator.js?v=8b92e874","./js/charts.js":"./js/charts.js?v=8b92e874","./js/config.js":"./js/config.js?v=8b92e874","./js/education.js":"./js/education.js?v=8b92e874","./js/explorer.js":"./js/explorer.js?v=8b92e874","./js/format.js":"./js/format.js?v=8b92e874","./js/income.js":"./js/income.js?v=8b92e874","./js/kinds.js":"./js/kinds.js?v=8b92e874","./js/main.js":"./js/main.js?v=8b92e874","./js/model.js":"./js/model.js?v=8b92e874","./js/punchcard.js":"./js/punchcard.js?v=8b92e874","./js/race.js":"./js/race.js?v=8b92e874"}}</script>
-<script type="module" src="js/main.js?v=8b92e874"></script>
+<script type="importmap">{"imports":{"./js/assets.js":"./js/assets.js?v=f38e3aa0","./js/calculator.js":"./js/calculator.js?v=f38e3aa0","./js/charts.js":"./js/charts.js?v=f38e3aa0","./js/config.js":"./js/config.js?v=f38e3aa0","./js/education.js":"./js/education.js?v=f38e3aa0","./js/explorer.js":"./js/explorer.js?v=f38e3aa0","./js/format.js":"./js/format.js?v=f38e3aa0","./js/income.js":"./js/income.js?v=f38e3aa0","./js/kinds.js":"./js/kinds.js?v=f38e3aa0","./js/main.js":"./js/main.js?v=f38e3aa0","./js/model.js":"./js/model.js?v=f38e3aa0","./js/punchcard.js":"./js/punchcard.js?v=f38e3aa0","./js/race.js":"./js/race.js?v=f38e3aa0"}}</script>
+<script type="module" src="js/main.js?v=f38e3aa0"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,14 +31,10 @@
 <nav class="bar" aria-label="Sections">
   <a class="bar-title" href="#top">Safe Money</a>
   <div class="bar-links">
-    <a href="#cards">The cards</a>
-    <a href="#assets">Safe assets</a>
-    <a href="#income">Income</a>
-    <a href="#who">Who owned</a>
-    <a href="#education">Education</a>
-    <a href="#kinds">Two kinds</a>
-    <a href="#finance">Bonds</a>
-    <a href="#race-region">Race and region</a>
+    <a href="#savers">Savers</a>
+    <a href="#owners">Who owned stock</a>
+    <a href="#left-out">Who was left out</a>
+    <a href="#next">What came next</a>
     <a href="#calculator">Would you?</a>
     <a href="#methods">Methods</a>
   </div>
@@ -53,6 +49,13 @@
     <p>This was a nation of savers, not shareholders. More than three in four families had life insurance, and many had bank accounts or war bonds. Stock went with higher incomes and college, and not one Black household in the survey owned any.</p>
     <p class="hero-links"><a class="button" href="#calculator">Would you have owned stock?</a> <a href="#assets">Start with the findings</a></p>
   </div>
+</header>
+
+<header class="chapter" id="savers">
+  <p class="chapter-count">Chapter 1 of 4</p>
+  <h2>A nation of savers</h2>
+  <p>Where American households kept their money in 1950, and how we know.</p>
+  <div class="punch-row" data-chapter="1" aria-hidden="true"></div>
 </header>
 
 <section id="cards" class="wide">
@@ -111,6 +114,13 @@
     </figure>
   </div>
 </section>
+
+<header class="chapter" id="owners">
+  <p class="chapter-count">Chapter 2 of 4</p>
+  <h2>Who owned stock</h2>
+  <p>Higher incomes were only part of the pattern. Schooling, work and other savings went with stock too.</p>
+  <div class="punch-row" data-chapter="2" aria-hidden="true"></div>
+</header>
 
 <section id="who">
   <div class="intro">
@@ -182,6 +192,13 @@
   </div>
 </section>
 
+<header class="chapter" id="left-out">
+  <p class="chapter-count">Chapter 3 of 4</p>
+  <h2>Who was left out</h2>
+  <p>Two gaps that the survey&rsquo;s other measures do not fully account for.</p>
+  <div class="punch-row" data-chapter="3" aria-hidden="true"></div>
+</header>
+
 <section id="race-region">
   <div class="intro">
     <h2>Not one of the <span data-num="race_counterfactual.households|int">185</span> Black households in the sample owned stock.</h2>
@@ -203,6 +220,13 @@
     <figcaption>Predicted share owning stock if every household lived in, or outside, the South, all else equal. An association, not a cause.</figcaption>
   </figure>
 </section>
+
+<header class="chapter" id="next">
+  <p class="chapter-count">Chapter 4 of 4</p>
+  <h2>What came next</h2>
+  <p>Wall Street went looking for savers like the ones in this survey.</p>
+  <div class="punch-row" data-chapter="4" aria-hidden="true"></div>
+</header>
 
 <section id="after">
   <div class="intro">

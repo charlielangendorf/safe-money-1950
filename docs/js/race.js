@@ -9,7 +9,7 @@ export default function race({ race_counterfactual: r, region }) {
       <p>95% confidence interval: ${one(r.lo)} to ${one(r.hi)}. Drawn as ${shown} filled marks.</p></div>`;
   const [seen, expected] = box.querySelectorAll("h4 + div");
   holes(seen, { total: n, filled: r.observed, columns: 26, label: `${n} marks, none filled: no Black household in the sample owned stock` });
-  holes(expected, { total: n, filled: shown, columns: 26, label: `${n} marks, ${shown} filled: the model expected ${one(r.expected)} stockholders` });
+  holes(expected, { total: n, filled: shown, columns: 26, step: 200, label: `${n} marks, ${shown} filled: the model expected ${one(r.expected)} stockholders` });
   dataTable(box.closest("figure"), [`Of ${n} households`, "Stockholders", "95% interval"],
     [["Observed", r.observed, "n/a"], ["Expected by the model", one(r.expected), `${one(r.lo)} to ${one(r.hi)}`]]);
 

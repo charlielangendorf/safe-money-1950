@@ -11,7 +11,7 @@ const seen = still ? null : new IntersectionObserver(entries => entries.forEach(
   if (e.isIntersecting) { e.target.classList.remove("pre"); seen.unobserve(e.target); }
 }), { threshold: 0.2 });
 
-function reveal(el) {
+export function reveal(el) {
   if (!seen || el.getBoundingClientRect().top < innerHeight) return;
   el.classList.add("pre");
   seen.observe(el);
@@ -161,8 +161,9 @@ function barPath(x0, x1, y, h) {
   return `M${x0},${y}h${w - r}q${r},0 ${r},${r}v${h - 2 * r}q0,${r} ${-r},${r}h${r - w}z`;
 }
 
-// A block of punch-hole marks, some of them filled.
-export function holes(el, { total, filled, columns, label, gap = 4 }) {
+// A block of punch-hole marks, some of them filled. With `step`, the marks from `from`
+// onward fill one after another, `step` milliseconds apart, when the block is first seen.
+export function holes(el, { total, filled, columns, label, gap = 4, step = 0, from = 0 }) {
   const w = 10, h = 19, lines = Math.ceil(total / columns);
   let svg = el.querySelector("svg");
   if (!svg) {
@@ -173,5 +174,12 @@ export function holes(el, { total, filled, columns, label, gap = 4 }) {
     svg = el.querySelector("svg");
   }
   svg.setAttribute("aria-label", label);
-  svg.querySelectorAll(".slot").forEach((s, i) => s.classList.toggle("on", i < filled));
+  svg.querySelectorAll(".slot").forEach((s, i) => {
+    s.classList.toggle("on", i < filled);
+    if (step && i >= from && i < filled) {
+      s.classList.add("punch");
+      s.style.transitionDelay = `${(i - from) * step + 150}ms`;
+    }
+  });
+  if (step) reveal(el);
 }
