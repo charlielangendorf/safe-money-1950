@@ -1,0 +1,1 @@
+{"cells":[{"college":false,"business":false,"rate":6.253,"n":2519,"lo":5.136,"hi":7.369},{"college":false,"business":true,"rate":15.168,"n":263,"lo":10.887,"hi":19.448},{"college":true,"business":false,"rate":18.138,"n":607,"lo":14.604,"hi":21.672},{"college":true,"business":true,"rate":29.676,"n":97,"lo":19.549,"hi":39.803}]}

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Money: who owned stock in 1950?</title>
+<meta name="description" content="In early 1950, fewer than 1 in 10 American households owned stock. Explore the 1950 Survey of Consumer Finances and see whether you would have.">
+<meta name="theme-color" content="#F7F3EA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Would you have owned stock in 1950?">
+<meta property="og:description" content="Fewer than 1 in 10 American households did. Explore the original punchcard data and find your own odds.">
+<meta property="og:url" content="https://charlielangendorf.github.io/safe-money-1950/">
+<link rel="canonical" href="https://charlielangendorf.github.io/safe-money-1950/">
+<meta property="og:image" content="https://charlielangendorf.github.io/safe-money-1950/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A punchcard beside the figure 9.2%, the share of American households that owned stock in 1950">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="bar" aria-label="Sections">
+  <a class="bar-title" href="#top">Safe Money</a>
+  <div class="bar-links">
+    <a href="#cards">The cards</a>
+    <a href="#assets">Safe assets</a>
+    <a href="#income">Income</a>
+    <a href="#who">Who owned</a>
+    <a href="#education">Education</a>
+    <a href="#kinds">Two kinds</a>
+    <a href="#calculator">Would you?</a>
+    <a href="#race-region">Race and region</a>
+    <a href="#methods">Methods</a>
+  </div>
+</nav>
+
+<main id="main">
+
+<header class="hero" id="top">
+  <p class="hero-number" aria-hidden="true"><span data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</span></p>
+  <div class="hero-text">
+    <h1>In early 1950, fewer than 1 in 10 American households owned a single share of stock.</h1>
+    <p>That winter, the Survey of Consumer Finances asked <span data-num="asset_rates.units|int">3,512</span> households what they earned, owed and owned. We went back to the original punchcard records to find out who owned stock, and where everyone else kept their money.</p>
+    <p class="hero-links"><a class="button" href="#calculator">Would you have owned stock?</a> <a href="#assets">Start with the findings</a></p>
+  </div>
+</header>
+
+<section id="cards" class="wide">
+  <div class="intro">
+    <h2>Each household became 11 punched cards. Those cards are how the survey survived.</h2>
+    <p>Clerks turned every answer into a hole: one column for one digit, 80 columns to a card. The cards were later copied to tape and then to a text file, where each card is still one line of 80 characters.</p>
+    <p>Choose a column to see what it recorded. The survey was built to measure income, savings and plans to buy cars and appliances. Stock got only a few columns of card 9, and nobody was asked why they did or did not own any.</p>
+  </div>
+  <figure class="card-figure" aria-labelledby="card-cap">
+    <div id="card-tabs" class="card-tabs" role="group" aria-label="Choose one of the household's 11 cards"></div>
+    <div id="punchcard" class="punchcard"></div>
+    <div class="card-reader">
+      <div class="card-step">
+        <button type="button" id="card-prev" aria-label="Previous field">&larr;</button>
+        <button type="button" id="card-next" aria-label="Next field">&rarr;</button>
+      </div>
+      <div id="card-detail" class="card-detail" aria-live="polite"></div>
+      <p class="card-note">The two rows above zero, <b>Y</b> and <b>X</b>, gave clerks extra codes, often for &ldquo;not ascertained.&rdquo; In the computer file they survive as <code>&amp;</code> and <code>-</code>.</p>
+    </div>
+    <figcaption id="card-cap"><strong>Illustrative card, not a real respondent.</strong> The layout follows the survey&rsquo;s codebook. Every punch is made up.</figcaption>
+  </figure>
+</section>
+
+<section id="assets">
+  <div class="intro">
+    <h2>Most households saved in safe assets: life insurance, bank accounts and war bonds. Stock was a niche.</h2>
+    <p>Two decades after the 1929 crash, its memory still shaped how Americans saw the stock market, while wartime payroll plans had taught millions of families to save in bonds. More than three in four households carried life insurance. About four in ten held war bonds, and similar shares had savings or checking accounts. Stock reached only <span data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</span>, and most of those owners held publicly traded shares.</p>
+    <p>Try the unweighted view. To learn more about wealthy savers, the survey sampled expensive homes at up to six times the basic rate. Forget to correct for that and stock ownership rises to <span data-num="asset_rates.assets[key=stock].unweighted.rate|pct1">12.1%</span>.</p>
+  </div>
+  <figure>
+    <div class="fig-head">
+      <h3 id="assets-title"></h3>
+      <div class="segmented" role="radiogroup" aria-label="Survey weights" id="weight-toggle">
+        <label><input type="radio" name="weights" value="weighted" checked><span>Weighted</span></label>
+        <label><input type="radio" name="weights" value="unweighted"><span>Unweighted</span></label>
+      </div>
+    </div>
+    <div class="chart" id="chart-assets" style="min-height:372px"></div>
+    <p class="chart-note" id="assets-note" aria-live="polite"></p>
+    <figcaption>Share of households owning each asset, with 95% confidence intervals. Categories overlap. Home ownership covers households with housing records (non-farm). Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+</section>
+
+<section id="income">
+  <div class="intro">
+    <h2>Stock ownership climbed steeply with income. Safe assets were spread more evenly.</h2>
+    <p>In the bottom tenth of households by income, <span data-num="by_income_decile.deciles[decile=1].rates.stock.rate|pct1">2.2%</span> owned stock. In the top tenth, <span data-num="by_income_decile.deciles[decile=10].rates.stock.rate|pct1">30.3%</span> did. Yet most stockholders were not rich: <span data-num="by_income_decile.middle_income_stockholders|pct0">66%</span> of them had incomes between $2,000 and $7,499. Life insurance was common even in the bottom tenth, at <span data-num="by_income_decile.deciles[decile=1].rates.life_insurance.rate|pct0">44%</span>.</p>
+    <p>A concentration index puts each asset on one scale: 0 means ownership was unrelated to income, and higher numbers mean it was concentrated among high earners. Stock scores nearly twice as high as the next asset, checking accounts.</p>
+  </div>
+  <div class="figure-pair">
+    <figure>
+      <h3>Stock ownership stayed below 14% until the top tenth</h3>
+      <div class="chips" id="income-chips" role="group" aria-label="Highlight an asset"></div>
+      <div class="chart" id="chart-income" style="min-height:420px"></div>
+      <figcaption>Ownership rate by household income decile, 1949 dollars. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+    </figure>
+    <figure>
+      <h3>Stock was the most income-concentrated asset</h3>
+      <div class="chart" id="chart-concentration" style="min-height:230px"></div>
+      <figcaption>Concentration index with 95% bootstrap confidence intervals. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="who">
+  <div class="intro">
+    <h2>Stock ownership was most common among older, college-educated, managerial and non-Southern households.</h2>
+    <p>Pick a characteristic, then narrow to one income band to see which differences remain among households with similar incomes. Smaller groups give rougher estimates, so watch the width of the lines.</p>
+  </div>
+  <figure>
+    <h3 id="explorer-title"></h3>
+    <div class="controls">
+      <label class="field"><span>Compare households by</span><select id="explorer-group"></select></label>
+      <fieldset class="field"><legend>Within income band</legend><div class="segmented" id="explorer-band"></div></fieldset>
+    </div>
+    <div class="chart" id="chart-explorer" style="min-height:420px"></div>
+    <figcaption>Share owning any stock, with 95% confidence intervals. Hollow dots mark groups of fewer than 30 surveyed households. Groups under 10 are withheld to protect respondents. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+</section>
+
+<section id="education">
+  <div class="intro">
+    <h2>At every income level, college-educated households were more likely to own stock.</h2>
+    <p>The gap was widest, in relative terms, at the bottom. Under $2,000, college households were <span data-num="edu_by_income.bands[band=Under $2,000].college_ratio|abs1">2.7</span> times as likely to own stock as high-school households. At $7,500 and above they were <span data-num="edu_by_income.bands[band=$7,500+].college_ratio|abs1">1.4</span> times as likely.</p>
+    <p>A statistical model that also accounts for age, occupation, region, place size and business ownership still finds a college difference of <span data-num="ame.effects[category=College].est|abs1">6.1</span> percentage points. That is an association: the survey cannot show that college caused anyone to buy stock.</p>
+  </div>
+  <figure>
+    <h3>College households led in all four income bands</h3>
+    <div class="panels" id="chart-edu-income"></div>
+    <figcaption>Share owning any stock by education of household head and 1949 income, with 95% confidence intervals. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+  <figure>
+    <h3>College was linked to stock ownership about as strongly as a doubling of income</h3>
+    <div class="chart" id="chart-ame" style="min-height:330px"></div>
+    <p class="chart-note reading" id="ame-reading" aria-live="polite"></p>
+    <figcaption>Average marginal effects from a survey-weighted logistic regression, with 95% confidence intervals. <span data-num="ame.n|int">3,446</span> households. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+</section>
+
+<section id="kinds">
+  <div class="intro">
+    <h2>There were two kinds of stockholder, and they came to stock by different routes.</h2>
+    <p>College predicted owning publicly traded stock. Owning a business predicted owning private stock, most likely in the owner&rsquo;s own firm. Neither predicted the other kind. Few households held private stock, so this split is suggestive rather than conclusive.</p>
+    <p>Education reached well beyond stock. At the same income, college households were also more likely to have a checking account, war bonds and a savings account. It marked participation in formal finance as a whole. Life insurance was the exception, common with or without college.</p>
+  </div>
+  <div class="figure-pair even">
+    <figure>
+      <h3>College went with public stock, business ownership with private stock</h3>
+      <div class="chart" id="chart-kinds" style="min-height:250px"></div>
+      <figcaption>Relative odds of owning only that kind of stock rather than none, adjusted for income and education. 1&times; means no difference. Multinomial logit, 95% confidence intervals. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+    </figure>
+    <figure>
+      <h3>College-educated business owners held stock most often</h3>
+      <div id="chart-grid"></div>
+      <figcaption>Share owning any stock, not adjusted for income. &ldquo;College&rdquo; includes heads who attended without finishing. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <h3>College was tied most strongly to checking accounts, not to stock</h3>
+    <div class="chart" id="chart-asset-effects" style="min-height:270px"></div>
+    <figcaption>Difference in ownership between college and non-college households at the same income, in percentage points, with 95% confidence intervals. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+</section>
+
+<section id="calculator" class="wide calc">
+  <div class="intro">
+    <h2>Would you have owned stock in 1950?</h2>
+    <p>Describe the head of a 1950 household. The model estimates how likely that household was to own stock.</p>
+  </div>
+  <div class="calc-grid">
+    <form id="calc-form" class="calc-form">
+      <div class="field">
+        <label for="calc-income">Household income in 1949</label>
+        <div class="slider-row"><input type="range" id="calc-income" min="0" max="1000" step="1"><output id="calc-income-out" for="calc-income"></output></div>
+        <p class="hint" id="calc-cpi" hidden></p>
+      </div>
+      <label class="field"><span>Education</span><select id="calc-education"></select></label>
+      <label class="field"><span>Age</span><select id="calc-age_group"></select></label>
+      <label class="field"><span>Occupation</span><select id="calc-occupation_group"></select></label>
+      <label class="field"><span>Where they lived</span><select id="calc-place_size"></select></label>
+      <fieldset class="field"><legend>Region</legend><div class="segmented">
+        <label><input type="radio" name="south" value="0"><span>Outside the South</span></label>
+        <label><input type="radio" name="south" value="1"><span>South</span></label></div></fieldset>
+      <fieldset class="field"><legend>Owns a business</legend><div class="segmented">
+        <label><input type="radio" name="owns_business" value="0"><span>No</span></label>
+        <label><input type="radio" name="owns_business" value="1"><span>Yes</span></label></div></fieldset>
+    </form>
+    <div class="calc-result">
+      <p class="calc-number" id="calc-number"></p>
+      <p class="calc-sentence" id="calc-sentence" aria-live="polite"></p>
+      <div id="calc-holes" class="calc-holes"></div>
+      <p class="calc-average">The average household: <b data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</b></p>
+      <div class="calc-share"><button type="button" class="button" id="calc-copy">Copy link to this household</button><span id="calc-copied" role="status"></span></div>
+      <p class="calc-caveat">Predicted from a statistical model of 1950 survey data. An association, not a cause. Unusual combinations rest on few real households.</p>
+    </div>
+  </div>
+</section>
+
+<section id="race-region">
+  <div class="intro">
+    <h2>Not one of the <span data-num="race_counterfactual.households|int">185</span> Black households in the sample owned stock.</h2>
+    <p>Differences in income, education, age, job and region do not account for that zero. We fitted the model to white households only, then applied it to the <span data-num="race_counterfactual.model_households|int">182</span> Black households with complete records. If the same patterns had held, about <span data-num="race_counterfactual.expected|int">6</span> of them would have owned stock.</p>
+    <p>This is an association, not proof of a cause, and the sample is small. But the gap is consistent with barriers the survey did not record. The historian Robert Weems has shown how segregation shaped African Americans&rsquo; place in the consumer economy. A similar exclusion may have reached into the stock market. The <a href="papers/history-paper.pdf">history paper</a> sets out that context.</p>
+  </div>
+  <figure>
+    <h3>The model expected about 6 Black stockholders. The survey found none.</h3>
+    <div class="race-grid" id="chart-race"></div>
+    <figcaption>One mark per Black household in the model sample. The interval describes uncertainty in the expected count. The chance of seeing zero, if the model were right, is about <span data-num="race_counterfactual.poisson_p|prob1">0.3%</span> (Poisson). Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+  <div class="intro second">
+    <h2>Southern households were less likely to own stock, even after accounting for their lower savings.</h2>
+    <p>In the South, <span data-num="region.no_liquid_assets.south|pct0">46%</span> of households had no bank balance or bonds at all, against <span data-num="region.no_liquid_assets.non_south|pct0">25%</span> elsewhere. Adding savings to the model narrows the regional gap only slightly, from <span data-num="region.models[key=without].effect.est|abs1">3.9</span> to <span data-num="region.models[key=with].effect.est|abs1">3.3</span> points.</p>
+  </div>
+  <figure>
+    <h3>Savings explain only a small part of the Southern gap</h3>
+    <div class="chart" id="chart-region" style="min-height:220px"></div>
+    <figcaption>Predicted stock ownership if every household lived in, or outside, the South, holding other characteristics fixed. 95% confidence intervals. An association, not a cause. Source: 1950 Survey of Consumer Finances, ICPSR 3612.</figcaption>
+  </figure>
+</section>
+
+<section id="after">
+  <div class="intro">
+    <h2>The nation of shareholders came later.</h2>
+    <p>In 1954 the New York Stock Exchange opened a Monthly Investment Plan that let small savers buy stock for about $40 a month, part of a campaign urging Americans to &ldquo;own your share of American business.&rdquo; By 1970 more than 15% of Americans owned stock, up from about 4% in 1952.</p>
+    <p>The middle-income households in this survey, with their bank accounts and war bonds but no stock, were the audience that campaign set out to win. Sources for this history are in the <a href="papers/history-paper.pdf">history paper</a>.</p>
+  </div>
+</section>
+
+<section id="methods" class="methods">
+  <div class="intro"><h2>How we did it</h2></div>
+  <div class="methods-grid">
+    <div>
+      <h3>Households</h3>
+      <p>The survey&rsquo;s unit is the &ldquo;spending unit&rdquo;: related people living together who pooled their income for major expenses. We call these households. One home could hold more than one.</p>
+      <h3>Survey weights</h3>
+      <p>Expensive homes were sampled at up to six times the basic rate. Every estimate here uses the survey&rsquo;s weights, which correct for that, unless the chart says otherwise.</p>
+      <h3>Margins of error</h3>
+      <p>Interviewers worked in <span data-num="ame.clusters|int">73</span> sample points, and neighbors resemble one another. Our confidence intervals cluster on those points so they do not overstate what the survey can tell us.</p>
+    </div>
+    <div>
+      <h3>The model</h3>
+      <p>We use logistic regression, which estimates how the probability of owning stock varies with income, education, age, occupation, region, place size and business ownership. It describes associations. It does not identify causes.</p>
+      <h3>Checking the cards</h3>
+      <p>We decoded the raw card file ourselves and compared the results with the weighted tables ICPSR printed in the codebook. All six tables we checked matched exactly.</p>
+      <h3>Privacy</h3>
+      <p>This site publishes only group percentages and model coefficients. Groups with fewer than 10 surveyed households are withheld.</p>
+    </div>
+    <div>
+      <h3>Read the papers</h3>
+      <ul class="plain"><li><a href="papers/history-paper.pdf">History paper (PDF)</a></li><li><a href="papers/technical-paper.pdf">Technical paper (PDF)</a></li></ul>
+      <h3>Reproduce it yourself</h3>
+      <ol>
+        <li>Download study 3612 from <a href="https://doi.org/10.3886/ICPSR03612.v1">ICPSR</a>.</li>
+        <li>Put the data file in <code>analysis/raw/</code>, following the README.</li>
+        <li>Run <code>python analysis/build_data.py</code>.</li>
+      </ol>
+      <p><a href="https://github.com/charlielangendorf/safe-money-1950/tree/main/analysis">See the analysis code on GitHub</a></p>
+      <h3>AI assistance</h3>
+      <p>This website, including its code, charts and draft text, was built with Claude, an AI model made by Anthropic, from the papers and analysis linked here. Automated checks compare its numbers with the original analysis.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Economic Behavior Program, Survey Research Center, University of Michigan. <cite>Survey of Consumer Finances, 1950.</cite> Inter-university Consortium for Political and Social Research [distributor], 1992-02-16. <a href="https://doi.org/10.3886/ICPSR03612.v1">https://doi.org/10.3886/ICPSR03612.v1</a></p>
+  <p>A class project in computational history.</p>
+</footer>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<noscript><p class="noscript">The charts on this page need JavaScript.</p></noscript>
+</body>
+</html>

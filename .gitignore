@@ -1,0 +1,15 @@
+# ICPSR microdata and anything derived at household level: never commit
+analysis/raw/
+analysis/output/
+*Data-card_image*
+*Codebook-card_image*
+1950_SCF_Analysis_Results.txt
+
+# Working copies of the papers (the published PDFs are in docs/papers/)
+content/
+
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
+.claude/
