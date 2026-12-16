@@ -574,6 +574,22 @@ def region(df, chk):
     return {"n": len(s), "models": models, "no_liquid_assets": no_savings}
 
 
+def war_bonds(df, chk):
+    """Final.py analysis 11: stock ownership with and without war bonds."""
+    s = df[["own_stock", "has_war_bonds", "weight", "cluster_id"] + MAIN_PREDICTORS].dropna()
+    X, w = make_design(s, ["has_war_bonds"] + MAIN_PREDICTORS), s["weight"].to_numpy(float)
+    beta, cov = weighted_logit(s["own_stock"], X, w, s["cluster_id"])
+    chk.near("War bond sample", len(s), 3445, 0)
+    out = {"n": len(s)}
+    for key, v, raw, adjusted in (("with", 1.0, 16.951, 12.0061), ("without", 0.0, 4.176, 5.9718)):
+        rate = rate_record(s[s["has_war_bonds"] == v], "own_stock")
+        adj = ci(*delta(lambda b, M=X.assign(has_war_bonds=v): avg_prob(M, b, w), beta, cov))
+        chk.near(f"Stock ownership {key} war bonds", rate["rate"], raw, 0.001)
+        chk.near(f"Stock ownership {key} war bonds, adjusted", adj["est"], adjusted, 0.001)
+        out[key] = {"raw": {"est": rate["rate"], "lo": rate["lo"], "hi": rate["hi"], "n": rate["n"]}, "adjusted": adj}
+    return out
+
+
 CARDS = {
     "1": "Personal data", "2": "Attitudes and expectations", "3": "Housing",
     "4": "House purchase plans, other real estate", "5": "Income", "6": "Cars and durable goods",
@@ -614,8 +630,8 @@ def card_layout():
             if s["card"] != card:
                 continue
             f = {"start": s["start"], "end": s["end"], "label": PLAIN.get(name, s["desc"])}
-            if card == "1" and s["kind"] == "cat" and name != "occupation_head":
-                f["codes"] = {k: ("Black" if v == "Negro" else v) for k, v in s["labels"].items()}
+            if card in "19" and s["kind"] == "cat" and name != "occupation_head":
+                f["codes"] = {k: ("Black" if v == "Negro" else v) for k, v in s["labels"].items() if isinstance(v, str)}
             fields.append(f)
         fields.append({"start": 79, "end": 80, "label": "Survey weight"})
         cards.append({"card": card, "title": title, "fields": sorted(fields, key=lambda f: f["start"])})
@@ -642,6 +658,7 @@ def main():
         "model_checks": model_checks,
         "race_counterfactual": race_counterfactual(df, chk),
         "region": region(df, chk),
+        "war_bonds": war_bonds(df, chk),
         "card_layout": card_layout(),
     }
     chk.finish()

@@ -3,7 +3,7 @@ import { C, rowChart, dataTable, interval, withTip } from "./charts.js";
 import { pct, pts, int } from "./format.js";
 const d3 = window.d3;
 
-export default function kinds({ stock_type_model: model, college_business: grid, asset_college_effects: assets }) {
+export default function kinds({ stock_type_model: model, college_business: grid, asset_college_effects: assets, war_bonds: bonds }) {
   const times = v => `${v.toFixed(1)}×`;
   const el = document.getElementById("chart-kinds");
   const rows = [["college", "public", "College, public stock"], ["college", "private", "College, private stock"],
@@ -28,8 +28,19 @@ export default function kinds({ stock_type_model: model, college_business: grid,
     <span class="head side">No college</span>${html(cells[2])}${html(cells[3])}</div>`;
   withTip(d3.select(box).selectAll(".cell").data(cells), d => `<b>${word(d)}</b><dl><dt>Own stock</dt><dd>${pct(d.rate)}</dd>
     <dt>95% interval</dt><dd>${interval(d, pct)}</dd><dt>Households surveyed</dt><dd>${int(d.n)}</dd></dl>`);
-  dataTable(box.closest("figure"), ["Household", "Own stock", "95% interval", "Households surveyed"],
+  dataTable(box.parentElement, ["Household", "Own stock", "95% interval", "Households surveyed"],
     cells.map(c => [word(c), pct(c.rate), interval(c, pct), int(c.n)]));
+
+  const be = document.getElementById("chart-bonds");
+  const pairs = [["raw", "as surveyed"], ["adjusted", "all else equal"]].flatMap(([view, note]) =>
+    [["with", "Bond owners"], ["without", "Everyone else"]].map(([k, name]) => ({ ...bonds[k][view], key: `${view} ${k}`,
+      label: `${name}, ${note}`, value: bonds[k][view].est, strong: k === "with", color: k === "with" ? C.stock : C.slate2 })));
+  rowChart(be, {
+    mark: "bar", domain: [0, 20], ticks: [0, 5, 10, 15, 20], tick: d => `${d}%`, value: v => pct(v), rows: pairs,
+    label: "Stock ownership. " + pairs.map(d => `${d.label} ${pct(d.est)}`).join(", "),
+    tip: d => `<b>${d.label}</b><dl><dt>Own stock</dt><dd>${pct(d.est)}</dd><dt>95% interval</dt><dd>${interval(d, pct)}</dd></dl>`,
+  });
+  dataTable(be.closest("figure"), ["Household", "Own stock", "95% interval"], pairs.map(d => [d.label, pct(d.est), interval(d, pct)]));
 
   const ae = document.getElementById("chart-asset-effects");
   const effects = assets.effects.map(d => ({ ...d, value: d.est, color: d.key === "stock" ? C.stock : C.slate, strong: d.key === "stock" }));

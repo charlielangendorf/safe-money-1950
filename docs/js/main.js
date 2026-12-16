@@ -9,7 +9,7 @@ import calculator from "./calculator.js";
 import race from "./race.js";
 
 const FILES = ["asset_rates", "by_income_decile", "concentration", "explorer", "edu_by_income", "ame", "asset_college_effects",
-  "stock_type_model", "college_business", "model_coefficients", "race_counterfactual", "region", "card_layout"];
+  "stock_type_model", "college_business", "model_coefficients", "race_counterfactual", "region", "war_bonds", "card_layout"];
 
 async function load(name) {
   const res = await fetch(`data/${name}.json`);

@@ -58,7 +58,7 @@ export function dataTable(figure, columns, rows) {
     box.className = "data";
     box.innerHTML = `<summary>View the numbers as a table</summary>
       <div class="scroll" tabindex="0" role="region" aria-label="Data table"></div>`;
-    figure.append(box);
+    figure.insertBefore(box, figure.querySelector(":scope > .more"));
   }
   const cell = (v, i) => i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`;
   box.querySelector(".scroll").innerHTML = `<table>

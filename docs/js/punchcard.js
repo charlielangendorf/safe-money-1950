@@ -4,9 +4,11 @@ const d3 = window.d3;
 const ROWS = ["Y", "X", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const PITCH = 11, LEFT = 34, TOP = 44, GAP = 27, W = LEFT + 80 * PITCH + 18, H = TOP + 12 * GAP + 20;
 
-// Card 1 of an invented household: column -> punches
-const MADE_UP = { 9: "0000", 13: "2", 14: "4", 15: "01", 20: "2", 21: "1", 22: "2", 26: "2", 27: "4", 30: "7", 31: "3",
-  32: "3", 33: "1", 34: "1", 35: "1", 36: "1", 38: "22", 40: "2", 41: "1", 42: "5", 73: "9" };
+// Cards 1 and 9 of an invented household: column -> punches
+const MADE_UP = { 1: { 9: "0000", 13: "2", 14: "4", 15: "01", 20: "2", 21: "1", 22: "2", 26: "2", 27: "4", 30: "7", 31: "3",
+  32: "3", 33: "1", 34: "1", 35: "1", 36: "1", 38: "22", 40: "2", 41: "1", 42: "5", 73: "9" },
+  9: { 39: "0", 40: "1", 41: "3", 42: "0", 43: "00" } };
+const START = { 1: 32, 9: 40 };   // the column each card opens on
 const OCCUPATION = "Manager or official";
 
 function punches(name) {
@@ -21,7 +23,7 @@ function punches(name) {
   put(3, name);
   put(4, "0000");
   put(79, "20");
-  if (name === "1") Object.entries(MADE_UP).forEach(([c, text]) => put(Number(c), text));
+  Object.entries(MADE_UP[name] ?? {}).forEach(([c, text]) => put(Number(c), text));
   return out;
 }
 
@@ -45,8 +47,10 @@ export default function punchcard({ card_layout: layout }) {
   tabs.innerHTML = layout.cards.map(c => `<button type="button" aria-label="Card ${c.card}: ${c.title}" data-card="${c.card}">${c.card}</button>`).join("");
   tabs.addEventListener("click", e => {
     const b = e.target.closest("button");
-    if (b) { open(b.dataset.card); choose(Math.max(0, fields.findIndex(f => !f.gap && f.start > 7))); }
+    if (b) { open(b.dataset.card); choose(home(), "instant"); }
   });
+
+  const home = () => Math.max(0, fields.findIndex(f => START[card.card] ? f.start === START[card.card] : !f.gap && f.start > 7));
 
   function open(name) {
     card = layout.cards.find(c => c.card === name);
@@ -92,13 +96,14 @@ export default function punchcard({ card_layout: layout }) {
       + (f.gap ? "" : `<p class="punched">Punched on this made-up card: <code>${code}</code>${meaning ? `, “${meaning}”` : ""}.${extra}</p>`);
     detail.querySelector(".what").textContent = f.label;
     if (scroll && el.scrollWidth > el.clientWidth) {
-      el.scrollTo({ left: colX(f.start) * el.scrollWidth / W - el.clientWidth / 2, behavior: "smooth" });
+      el.scrollTo({ left: colX(f.start) * el.scrollWidth / W - el.clientWidth / 2, behavior: scroll });
     }
   }
-  const step = d => choose(index + d, true);
+  const step = d => choose(index + d, "smooth");
   document.getElementById("card-prev").addEventListener("click", () => step(-1));
   document.getElementById("card-next").addEventListener("click", () => step(1));
 
-  open("1");
-  choose(fields.findIndex(f => f.start === 32), true);
+  open("9");
+  choose(home(), "instant");
+  tabs.scrollLeft = tabs.scrollWidth;   // on a phone, bring tab 9 into view
 }

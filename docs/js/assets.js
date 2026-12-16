@@ -7,7 +7,7 @@ const color = key => key === "stock" ? C.stock : key.endsWith("_stock") ? "#D3A1
 
 export default function assets({ asset_rates: data }) {
   const el = document.getElementById("chart-assets");
-  const title = document.getElementById("assets-title"), note = document.getElementById("assets-note");
+  const title = document.getElementById("assets-title");
   const stock = data.assets.find(a => a.key === "stock"), insurance = data.assets[0];
 
   const options = view => {
@@ -24,8 +24,6 @@ export default function assets({ asset_rates: data }) {
     title.textContent = view === "weighted"
       ? `Life insurance reached ${pct(insurance.weighted.rate, 0)} of households. Stock reached ${pct(stock.weighted.rate)}.`
       : `Without weights, stock ownership looks like ${pct(stock.unweighted.rate)} instead of ${pct(stock.weighted.rate)}`;
-    note.textContent = view === "weighted" ? ""
-      : "This view counts every surveyed household equally. Because expensive homes were oversampled, it describes the sample and not the country. Weights give each household back its true share.";
   };
 
   const chart = rowChart(el, { mark: "bar", domain: [0, 85], ticks: [0, 20, 40, 60, 80], tick: d => `${d}%`, value: v => pct(v), ...options("weighted") });
