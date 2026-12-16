@@ -1,1 +1,1 @@
-{"households":185,"owners":0,"model_households":182,"observed":0,"white_households":3237,"expected":5.71,"lo":4.08,"hi":7.34,"poisson_p":0.0033}
+{"households":185,"owners":0,"model_households":182,"observed":0,"white_households":3237,"white":{"rate":9.895,"n":3297,"lo":8.56,"hi":11.231},"expected":5.71,"lo":4.08,"hi":7.34,"poisson_p":0.0033}

@@ -1,20 +1,15 @@
 // "Would you have owned stock in 1950?"
 import { holes } from "./charts.js";
-import { CPI } from "./config.js";
-import { FIELDS, PLACE_LABELS, predict, formatChance, incomeAt, positionOf, encode, decode, describe } from "./model.js";
+import { usd } from "./format.js";
+import { FIELDS, TYPICAL, OWNER_JOB, labelOf, predict, range, setJob, formatChance, incomeAt, positionOf, encode, decode, describe } from "./model.js";
 
-const START = { income: 6000, education: "College", age_group: "45-54", occupation_group: "Manager/official",
-  place_size: "Metro central city", south: 0, owns_business: 0 };
-const LABELS = { ...PLACE_LABELS, "None": "No schooling", "65+": "65 or older", "Manager/official": "Manager or official",
-  "Clerical/sales": "Clerical or sales", "Skilled/semi-skilled": "Skilled or semi-skilled worker",
-  "Unskilled/service": "Unskilled or service worker", "Housewife/student": "Housewife or student" };
-
-export default function calculator({ model_coefficients: model }) {
+export default function calculator({ model_coefficients: model, dollars: money }) {
   const $ = id => document.getElementById(`calc-${id}`);
-  const form = $("form"), slider = $("income"), state = decode(location.search, model, START);
+  const form = $("form"), slider = $("income");
+  let state = decode(location.search, model, TYPICAL), byJob = state.occupation_group === OWNER_JOB;
   for (const f of FIELDS) {
     $(f).innerHTML = Object.keys(model.categories[f]).map(c =>
-      `<option value="${c}">${LABELS[c] ?? c.replace(/^(\d+)-/, "$1–")}</option>`).join("");
+      `<option value="${c}">${labelOf(c)}</option>`).join("");
     $(f).value = state[f];
   }
   const syncRadios = () => ["south", "owns_business"].forEach(k => { form.elements[k].value = String(state[k]); });
@@ -23,24 +18,27 @@ export default function calculator({ model_coefficients: model }) {
   $("holes").insertAdjacentHTML("beforeend", "<p>Filled marks: stockholders out of 100 households like this one.</p>");
 
   function show() {
-    const p = predict(model, state), n = Math.round(p * 100), dollars = `$${state.income.toLocaleString("en-US")}`;
+    const p = predict(model, state), n = Math.round(p * 100), dollars = usd(state.income);
+    const [lo, hi] = range(model, state).map(formatChance);
     $("income-out").textContent = dollars;
     slider.setAttribute("aria-valuetext", dollars);
     $("number").textContent = formatChance(p);
     $("sentence").textContent = `${describe(state)}: ${p < 0.01 ? "less than a 1% chance" : `${formatChance(p)} chance`} of owning stock.`;
+    $("range").textContent = `95% range: ${lo} to ${hi}. The wider the range, the rougher the estimate.`;
     holes($("holes"), { total: 100, filled: n, columns: 25, gap: 5, label: `About ${n} of 100 households like this one would own stock` });
     $("copied").textContent = "";
-    if (CPI) {
-      $("cpi").hidden = false;
-      $("cpi").textContent = `About $${(Math.round(state.income * CPI.multiplier / 1000) * 1000).toLocaleString("en-US")} in ${CPI.year} dollars (${CPI.source}).`;
-    }
+    $("cpi").textContent = `About ${usd(Math.round(state.income * money.multiplier / 1000) * 1000)} in ${money.year} dollars. The median was ${usd(money.median_income)}.`;
   }
 
   form.addEventListener("input", ({ target: t }) => {
     if (t === slider) state.income = incomeAt(Number(slider.value));
-    else if (t.type === "radio") state[t.name] = Number(t.value);
-    else state[t.id.replace("calc-", "")] = t.value;
-    if (t.value === "Self-employed business") { state.owns_business = 1; syncRadios(); }
+    else if (t.type === "radio") {
+      state[t.name] = Number(t.value);
+      if (t.name === "owns_business") byJob = false;
+    } else if (t.id === "calc-occupation_group") {
+      [state, byJob] = setJob(state, t.value, byJob);
+      syncRadios();
+    } else state[t.id.replace("calc-", "")] = t.value;
     show();
     history.replaceState(null, "", `?${encode(state)}${location.hash}`);
   });

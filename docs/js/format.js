@@ -3,12 +3,16 @@ export const pct = (v, d = 1) => `${v.toFixed(d)}%`;
 export const pts = v => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 export const int = v => Math.round(v).toLocaleString("en-US");
 
+export const usd = v => `$${int(v)}`;
+
 export const FORMATS = {
   pct0: v => pct(v, 0),
   pct1: v => pct(v),
   prob1: v => pct(v * 100),
   abs1: v => Math.abs(v).toFixed(1),
   int,
+  usd,
+  year: v => String(v),
 };
 
 // "file.list[key=value].field" -> the value inside the loaded JSON files

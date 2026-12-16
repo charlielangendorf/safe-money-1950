@@ -10,7 +10,7 @@ import race from "./race.js";
 import { holes } from "./charts.js";
 
 const FILES = ["asset_rates", "by_income_decile", "concentration", "explorer", "edu_by_income", "ame", "asset_college_effects",
-  "stock_type_model", "college_business", "model_coefficients", "race_counterfactual", "region", "war_bonds", "card_layout"];
+  "stock_type_model", "college_business", "model_coefficients", "dollars", "race_counterfactual", "region", "war_bonds", "card_layout"];
 
 // The data carries the same version as this script (see tools/stamp.mjs).
 const version = new URL(import.meta.url).search;
@@ -20,7 +20,7 @@ async function load(name) {
   if (!res.ok) throw new Error(`${name}.json: ${res.status}`);
   return [name, await res.json()];
 }
-const data = Object.fromEntries(await Promise.all(FILES.map(load)));
+const data = Object.fromEntries(await Promise.all(FILES.map(load)).catch(err => { window.chartsMissing(); throw err; }));
 // Label widths are measured, so give the fonts a moment to arrive.
 await Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 1200))]);
 
@@ -37,6 +37,8 @@ function chapters() {
 for (const section of [chapters, punchcard, assets, income, explorer, education, kinds, calculator, race]) {
   try { section(data); } catch (err) { console.error(err); }   // one broken chart must not take down the rest
 }
+
+window.chartsMissing();   // says so wherever a chart failed to draw
 
 // Drawing the charts can move the page, so settle on the linked section again.
 if (/^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });

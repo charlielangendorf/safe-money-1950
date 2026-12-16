@@ -1,9 +1,9 @@
 // Stock ownership by any characteristic, within any income band. Lookups only.
 import { C, rowChart, dataTable, interval } from "./charts.js";
 import { pct, int } from "./format.js";
+import { labelOf } from "./model.js";
 
 const SMALL = 30;   // fewer surveyed households than this gets a hollow dot
-const dash = s => s.replace(/(\d)-(\$?\d)/g, "$1–$2");
 
 export default function explorer({ explorer: data }) {
   const el = document.getElementById("chart-explorer"), title = document.getElementById("explorer-title");
@@ -11,18 +11,18 @@ export default function explorer({ explorer: data }) {
   const all = data.bands[0], state = { group: data.groups[0], band: all };
   select.innerHTML = data.groups.map(g => `<option value="${g.key}">${g.label}</option>`).join("");
   bandBox.innerHTML = data.bands.map((b, i) =>
-    `<label><input type="radio" name="band" value="${i}"${i ? "" : " checked"}><span>${dash(b)}</span></label>`).join("");
+    `<label><input type="radio" name="band" value="${i}"${i ? "" : " checked"}><span>${labelOf(b)}</span></label>`).join("");
 
   const options = () => {
     const { group, band } = state, overall = data.overall[band], cells = group.cells[band];
     const shown = cells.filter(c => !c.suppressed).sort((a, b) => b.rate - a.rate);
     const rows = [...shown, ...cells.filter(c => c.suppressed)].map(c => ({
-      ...c, key: `${group.key}:${c.category}`, label: dash(c.category), value: c.rate, color: C.stock, hollow: c.n < SMALL }));
+      ...c, key: `${group.key}:${c.category}`, label: labelOf(c.category), value: c.rate, color: C.stock, hollow: c.n < SMALL }));
     const top = Math.max(overall.rate, ...shown.map(c => c.hi ?? c.rate)), max = [20, 40, 60, 80, 100].find(m => top <= m);
-    const where = band === all ? "" : `, ${dash(band)} income`;
+    const where = band === all ? "" : `, ${labelOf(band)} income`;
     const ends = [shown[0], shown.at(-1)];
     title.textContent = ends.some(c => c.n < SMALL) ? `Stock ownership by ${group.label.toLowerCase()}${where}`
-      : `${group.label}${where}: ${pct(ends[0].rate)} at the top, ${pct(ends[1].rate)} at the bottom`;
+      : `${group.label}${where}: highest for \u201c${labelOf(ends[0].category)}\u201d (${pct(ends[0].rate)}), lowest for \u201c${labelOf(ends[1].category)}\u201d (${pct(ends[1].rate)})`;
     dataTable(el.closest("figure"), [group.label, "Own stock", "95% interval", "Households surveyed"], rows.map(c =>
       c.suppressed ? [c.label, "too few households", "", `under ${data.min_cell}`] : [c.label, pct(c.rate), interval(c, pct), int(c.n)]));
     return {

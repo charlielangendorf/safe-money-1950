@@ -20,10 +20,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/style.css?v=f38e3aa0">
-<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script type="importmap">{"imports":{"./js/assets.js":"./js/assets.js?v=f38e3aa0","./js/calculator.js":"./js/calculator.js?v=f38e3aa0","./js/charts.js":"./js/charts.js?v=f38e3aa0","./js/config.js":"./js/config.js?v=f38e3aa0","./js/education.js":"./js/education.js?v=f38e3aa0","./js/explorer.js":"./js/explorer.js?v=f38e3aa0","./js/format.js":"./js/format.js?v=f38e3aa0","./js/income.js":"./js/income.js?v=f38e3aa0","./js/kinds.js":"./js/kinds.js?v=f38e3aa0","./js/main.js":"./js/main.js?v=f38e3aa0","./js/model.js":"./js/model.js?v=f38e3aa0","./js/punchcard.js":"./js/punchcard.js?v=f38e3aa0","./js/race.js":"./js/race.js?v=f38e3aa0"}}</script>
-<script type="module" src="js/main.js?v=f38e3aa0"></script>
+<link rel="stylesheet" href="css/style.css?v=067ea755">
+<script>
+  // If the page's scripts cannot load, say so where the charts would be.
+  function chartsMissing() {
+    document.querySelectorAll(".chart:empty, .panels:empty, .punchcard:empty, .race-grid:empty").forEach(el => {
+      el.innerHTML = '<p class="missing">This chart did not load. Please refresh the page. The papers linked at the end hold the same results.</p>';
+    });
+  }
+  addEventListener("error", e => {
+    if (e.target.type !== "module") return;
+    if (document.readyState === "loading") addEventListener("DOMContentLoaded", chartsMissing);
+    else chartsMissing();
+  }, true);
+</script>
+<script defer src="js/vendor/d3-7.9.0.min.js"></script>
+<script type="importmap">{"imports":{"./js/assets.js":"./js/assets.js?v=067ea755","./js/calculator.js":"./js/calculator.js?v=067ea755","./js/charts.js":"./js/charts.js?v=067ea755","./js/education.js":"./js/education.js?v=067ea755","./js/explorer.js":"./js/explorer.js?v=067ea755","./js/format.js":"./js/format.js?v=067ea755","./js/income.js":"./js/income.js?v=067ea755","./js/kinds.js":"./js/kinds.js?v=067ea755","./js/main.js":"./js/main.js?v=067ea755","./js/model.js":"./js/model.js?v=067ea755","./js/punchcard.js":"./js/punchcard.js?v=067ea755","./js/race.js":"./js/race.js?v=067ea755"}}</script>
+<script type="module" src="js/main.js?v=067ea755"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,11 +44,11 @@
 <nav class="bar" aria-label="Sections">
   <a class="bar-title" href="#top">Safe Money</a>
   <div class="bar-links">
-    <a href="#savers">Savers</a>
+    <a href="#savers">Where people saved</a>
     <a href="#owners">Who owned stock</a>
     <a href="#left-out">Who was left out</a>
     <a href="#next">What came next</a>
-    <a href="#calculator">Would you?</a>
+    <a href="#calculator">Check your odds</a>
     <a href="#methods">Methods</a>
   </div>
 </nav>
@@ -46,7 +59,7 @@
   <p class="hero-number" aria-hidden="true"><span data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</span></p>
   <div class="hero-text">
     <h1>In early 1950, fewer than 1 in 10 American households owned a single share of stock.</h1>
-    <p>This was a nation of savers, not shareholders. More than three in four families had life insurance, and many had bank accounts or war bonds. Stock went with higher incomes and college, and not one Black household in the survey owned any.</p>
+    <p>This was a nation of savers, not shareholders. More than three in four families had life insurance, and many had bank accounts or war bonds. Stock went with higher incomes, older age and college, and not one Black household in the survey owned any.</p>
     <p class="hero-links"><a class="button" href="#calculator">Would you have owned stock?</a> <a href="#assets">Start with the findings</a></p>
   </div>
 </header>
@@ -98,7 +111,7 @@
 <section id="income">
   <div class="intro">
     <h2>Stock climbed steeply with income. Safe assets were spread more evenly.</h2>
-    <p>In the bottom tenth by income, <span data-num="by_income_decile.deciles[decile=1].rates.stock.rate|pct1">2.2%</span> owned stock. In the top tenth, <span data-num="by_income_decile.deciles[decile=10].rates.stock.rate|pct1">30.3%</span> did. Yet most stockholders were not rich: <span data-num="by_income_decile.middle_income_stockholders|pct0">66%</span> had incomes between $2,000 and $7,499.</p>
+    <p>In the bottom tenth by income, <span data-num="by_income_decile.deciles[decile=1].rates.stock.rate|pct1">2.2%</span> owned stock. In the top tenth, <span data-num="by_income_decile.deciles[decile=10].rates.stock.rate|pct1">30.3%</span> did. Most stockholders were not at the very top, but <span data-num="by_income_decile.stockholders_in_top_fifth|pct0">49%</span> were in the top fifth. For scale, the median household made about <span data-num="dollars.median_income|usd">$2,700</span> in 1949, or roughly <span data-num="dollars.median_income_today|usd">$37,000</span> in <span data-num="dollars.year|year">2025</span> dollars.</p>
   </div>
   <div class="figure-pair">
     <figure>
@@ -118,14 +131,14 @@
 <header class="chapter" id="owners">
   <p class="chapter-count">Chapter 2 of 4</p>
   <h2>Who owned stock</h2>
-  <p>Higher incomes were only part of the pattern. Schooling, work and other savings went with stock too.</p>
+  <p>Higher incomes were only part of the pattern. Age, schooling, work and other savings went with stock too.</p>
   <div class="punch-row" data-chapter="2" aria-hidden="true"></div>
 </header>
 
 <section id="who">
   <div class="intro">
     <h2>Ownership also differed by age, schooling, job and region.</h2>
-    <p>Pick a characteristic, then an income band, to see which gaps remain between households with similar incomes.</p>
+    <p>Pick a characteristic, then an income band, to see which gaps remain between households with similar incomes. Age, education, sex and job describe the person listed as head of the household.</p>
   </div>
   <figure>
     <h3 id="explorer-title"></h3>
@@ -141,18 +154,18 @@
 <section id="education">
   <div class="intro">
     <h2>At every income level, college households were the most likely to own stock.</h2>
-    <p>With income, age, job, region and other factors held equal, college-educated heads were still <span data-num="ame.effects[category=College].est|abs1">6.1</span> points more likely than high-school graduates to own stock. That is an association. The survey cannot show that college caused it.</p>
+    <p>With income, age, job, region and other factors held equal, college still went with a <span data-num="ame.effects[category=College].est|abs1">6.1</span>-point higher chance of owning stock than high school. Being 65 or older went with an even larger gap. These are associations. The survey cannot show what caused them.</p>
   </div>
   <figure>
     <h3>College households led in all four income bands</h3>
     <div class="panels" id="chart-edu-income"></div>
-    <figcaption>Share owning any stock, by education of household head and 1949 income. Some intervals overlap, so no single band is conclusive.</figcaption>
+    <figcaption>Share owning any stock, by education and 1949 income. Some intervals overlap, so no single band is conclusive.</figcaption>
   </figure>
   <figure>
-    <h3>College was linked to stock about as strongly as a doubling of income</h3>
-    <div class="chart" id="chart-ame" style="min-height:330px"></div>
+    <h3>Being 65 or older went with a bigger gap than college or twice the income</h3>
+    <div class="chart" id="chart-ame" style="min-height:400px"></div>
     <p class="chart-note reading" id="ame-reading" aria-live="polite"></p>
-    <figcaption>Difference in the chance of owning stock, in percentage points, all else equal. Choose a row to read it in words.</figcaption>
+    <figcaption>Difference in the chance of owning stock, in percentage points, all else equal. Some intervals overlap, so the order is approximate. Choose a row to read it in words.</figcaption>
   </figure>
 </section>
 
@@ -168,7 +181,7 @@
     <details class="more">
       <summary>More detail: college and business ownership together</summary>
       <div id="chart-grid"></div>
-      <p class="caption">Share owning any stock, not adjusted for income. &ldquo;College&rdquo; includes heads who attended without finishing.</p>
+      <p class="caption">Share owning any stock, not adjusted for income. &ldquo;College&rdquo; includes people who attended without finishing.</p>
     </details>
   </figure>
 </section>
@@ -176,7 +189,7 @@
 <section id="finance">
   <div class="intro">
     <h2>Stockholders were savers too. Stock went hand in hand with war bonds.</h2>
-    <p><span data-num="war_bonds.with.raw.est|pct0">17%</span> of war bond owners held stock, against <span data-num="war_bonds.without.raw.est|pct0">4%</span> of everyone else. The divide in stock sat on top of a wider divide in who used banks and bonds at all. The survey cannot show which came first.</p>
+    <p><span data-num="war_bonds.with.raw.est|pct0">17%</span> of war bond owners held stock, against <span data-num="war_bonds.without.raw.est|pct0">4%</span> of everyone else. The divide in stock sat on top of a wider divide in who used banks and bonds at all.</p>
   </div>
   <div class="figure-pair even">
     <figure>
@@ -201,8 +214,8 @@
 
 <section id="race-region">
   <div class="intro">
-    <h2>Not one of the <span data-num="race_counterfactual.households|int">185</span> Black households in the sample owned stock.</h2>
-    <p>Income, education and the other factors we measured do not account for that. A model fitted to white households expected about <span data-num="race_counterfactual.expected|int">6</span> stockholders among the <span data-num="race_counterfactual.model_households|int">182</span> Black households with complete records.</p>
+    <h2><span data-num="race_counterfactual.white.rate|pct1">9.9%</span> of white households owned stock. Not one of the <span data-num="race_counterfactual.households|int">185</span> Black households surveyed did.</h2>
+    <p>Income, education and the other factors we measured do not account for that gap. A model fitted to white households expected about <span data-num="race_counterfactual.expected|int">6</span> stockholders among the <span data-num="race_counterfactual.model_households|int">182</span> Black households with complete records.</p>
     <p>This is an association, not a cause, and the sample is small. But it is consistent with barriers the survey did not record. Our <a href="papers/history-paper.pdf">history paper</a> sets it beside Robert Weems&rsquo;s work on segregation and the consumer economy.</p>
   </div>
   <figure>
@@ -217,7 +230,7 @@
   <figure>
     <h3>Savings explain only a small part of the Southern gap</h3>
     <div class="chart" id="chart-region" style="min-height:220px"></div>
-    <figcaption>Predicted share owning stock if every household lived in, or outside, the South, all else equal. An association, not a cause.</figcaption>
+    <figcaption>Predicted share owning stock if every household lived in, or outside, the South, all else equal.</figcaption>
   </figure>
 </section>
 
@@ -238,14 +251,14 @@
 <section id="calculator" class="wide calc">
   <div class="intro">
     <h2>Would you have owned stock in 1950?</h2>
-    <p>Describe the head of a 1950 household to see how likely it was to own stock.</p>
+    <p>Describe the head of a 1950 household to see how likely it was to own stock. We start with a typical one, at the median income. It falls below the national <span data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</span> because ownership was concentrated among higher incomes.</p>
   </div>
   <div class="calc-grid">
     <form id="calc-form" class="calc-form">
       <div class="field">
         <label for="calc-income">Household income in 1949</label>
         <div class="slider-row"><input type="range" id="calc-income" min="0" max="1000" step="1"><output id="calc-income-out" for="calc-income"></output></div>
-        <p class="hint" id="calc-cpi" hidden></p>
+        <p class="hint" id="calc-cpi"></p>
       </div>
       <label class="field"><span>Education</span><select id="calc-education"></select></label>
       <label class="field"><span>Age</span><select id="calc-age_group"></select></label>
@@ -261,10 +274,11 @@
     <div class="calc-result">
       <p class="calc-number" id="calc-number"></p>
       <p class="calc-sentence" id="calc-sentence" aria-live="polite"></p>
+      <p class="calc-range" id="calc-range"></p>
       <div id="calc-holes" class="calc-holes"></div>
-      <p class="calc-average">The average household: <b data-num="asset_rates.assets[key=stock].weighted.rate|pct1">9.2%</b></p>
       <div class="calc-share"><button type="button" class="button" id="calc-copy">Copy link to this household</button><span id="calc-copied" role="status"></span></div>
-      <p class="calc-caveat">Predicted from a statistical model of 1950 survey data. An association, not a cause. Unusual combinations rest on few real households.</p>
+      <p class="calc-caveat"><b>Race is not part of this calculator.</b> None of the <span data-num="race_counterfactual.households|int">185</span> Black households surveyed owned stock, so the model cannot estimate their odds. Do not read these figures as theirs.</p>
+      <p class="calc-caveat">Predicted from a statistical model of 1950 survey data. An association, not a cause.</p>
     </div>
   </div>
 </section>
@@ -274,13 +288,13 @@
   <div class="methods-grid">
     <div>
       <h3>Data</h3>
-      <p>Every chart uses the 1950 Survey of Consumer Finances (ICPSR 3612), weighted to represent the country. A &ldquo;household&rdquo; here is the survey&rsquo;s spending unit: relatives living together who pooled their income.</p>
+      <p>Every chart uses the 1950 Survey of Consumer Finances (ICPSR 3612), weighted to represent the country. A &ldquo;household&rdquo; here is the survey&rsquo;s spending unit: relatives living together who pooled their income. Conversions to today&rsquo;s dollars use the <a href="https://www.bls.gov/cpi/">BLS consumer price index</a>.</p>
       <h3>Margins of error</h3>
       <p>Neighbors resemble one another, so our intervals account for the survey&rsquo;s <span data-num="ame.clusters|int">73</span> sample points.</p>
     </div>
     <div>
       <h3>Model</h3>
-      <p>Logistic regression on <span data-num="ame.n|int">3,446</span> households. It describes associations, not causes.</p>
+      <p>Logistic regression on <span data-num="ame.n|int">3,446</span> households, using income, education, age, occupation, region, place size and business ownership.</p>
       <h3>Checks</h3>
       <p>We decoded the raw cards ourselves. All six of the printed ICPSR tables we compared matched exactly.</p>
       <h3>AI assistance</h3>

@@ -36,6 +36,9 @@ MIN_CELL = 10          # rule 2: suppress groups with fewer unweighted household
 BOOTSTRAP_REPS = 2000  # same as Final.py, with the same seed
 Z = 1.96
 
+# Consumer Price Index for all urban consumers, series CUUR0000SA0, annual averages (bls.gov/cpi)
+CPI_1949, CPI_NOW, CPI_YEAR = 23.8, 321.943, 2025
+
 ASSETS = {  # key: (label, column)
     "stock": ("Stock", "own_stock"),
     "war_bonds": ("War bonds", "has_war_bonds"),
@@ -333,12 +336,15 @@ def by_decile(df, chk):
     for key, values in want.items():
         for i, v in enumerate(values):
             chk.near(f"{key} rate, decile {i + 1}", deciles[i]["rates"][key]["rate"], v, 0.011)
-    owners = df[(df["own_stock"] == 1) & df["income_bracket"].notna()]
-    middle = owners["income_band"].isin(BAND_ORDER[1:3])
-    share = np.average(middle, weights=owners["weight"]) * 100
-    chk.near("Stockholders with incomes of $2,000-7,499", share, 13.53 + 17.90 + 16.01 + 18.61, 0.03)
+    # Where stockholders stood in the income ranking. The tenths are nearly equal in size,
+    # so the shares must agree closely with the published rates above.
+    owners = d[d["own_stock"] == 1]
+    top = {k: np.average(owners["income_decile"] >= k, weights=owners["weight"]) * 100 for k in (10, 9)}
+    total = sum(want["stock"])
+    chk.near("Stockholders in the top tenth", top[10], want["stock"][9] / total * 100, 1)
+    chk.near("Stockholders in the top fifth", top[9], sum(want["stock"][8:]) / total * 100, 1)
     return {"assets": [{"key": k, "label": v[0]} for k, v in ASSETS.items()], "deciles": deciles,
-            "middle_income_stockholders": r(share)}
+            "stockholders_in_top_tenth": r(top[10]), "stockholders_in_top_fifth": r(top[9])}
 
 
 def concentration_json(df, chk):
@@ -366,14 +372,14 @@ def explorer(df, chk):
     d["business_label"] = d["owns_business"].map({0.0: "No business", 1.0: "Owns a business"})
     d["sex_label"] = d["woman_head"].map({0.0: "Man", 1.0: "Woman"})
     groups = [
-        ("education", "Education of head", "education", EDUCATION),
-        ("age", "Age of head", "age_group", AGES),
-        ("occupation", "Occupation of head", "occupation_group", OCCUPATIONS),
+        ("education", "Education", "education", EDUCATION),
+        ("age", "Age", "age_group", AGES),
+        ("occupation", "Occupation", "occupation_group", OCCUPATIONS),
         ("region", "Region", "region", ["Non-South", "South"]),
         ("place", "Size of place", "place_size", PLACES),
         ("farm", "Farm or non-farm", "farm_label", ["Non-farm", "Farm"]),
-        ("business", "Business owner", "business_label", ["No business", "Owns a business"]),
-        ("sex", "Sex of head", "sex_label", ["Man", "Woman"]),
+        ("business", "Business ownership", "business_label", ["No business", "Owns a business"]),
+        ("sex", "Sex", "sex_label", ["Man", "Woman"]),
     ]
     bands = ["All incomes"] + BAND_ORDER
     subsets = {b: d if b == "All incomes" else d[d["income_band"] == b] for b in bands}
@@ -495,7 +501,10 @@ def main_model(df, chk):
     model = {"intercept": round(float(coef["const"]), 8), "log_income": round(float(coef["log_income"]), 8),
              "south": round(float(coef["south"]), 8), "owns_business": round(float(coef["owns_business"]), 8),
              "categories": {v: {c: terms[v][c] for c in order[v]} for v in order},
-             "reference": REFERENCE, "n": len(s)}
+             "reference": REFERENCE, "n": len(s),
+             # Covariance of the coefficients (lower triangle), for the calculator's 95% range
+             "terms": list(X.columns),
+             "covariance": [[float(f"{cov[i, j]:.6g}") for j in range(i + 1)] for i in range(len(X.columns))]}
 
     # Predictions for made-up profiles, computed from the design matrix columns rather
     # than from the JSON, so the JavaScript test is an independent check.
@@ -506,7 +515,9 @@ def main_model(df, chk):
         for v in REFERENCE:
             if p[v] != REFERENCE[v]:
                 x[f"{v}: {p[v]}"] = 1.0
-        return float(expit(x.to_numpy() @ beta))
+        v = x.to_numpy()
+        z, se = v @ beta, math.sqrt(v @ cov @ v)
+        return [round(float(expit(k)), 8) for k in (z, z - Z * se, z + Z * se)]
 
     med = s["log_income"].to_numpy()
     order_ = np.argsort(med)
@@ -522,13 +533,17 @@ def main_model(df, chk):
         ("older business owner", dict(income=12000, education="High school", age_group="65+",
             occupation_group="Self-employed business", south=1, place_size="Town under 2,500", owns_business=1)),
     ]
-    checks = [{"name": n, "inputs": p, "probability": round(predict(p), 8)} for n, p in profiles]
+    checks = [{"name": n, "inputs": p, **dict(zip(("probability", "lo", "hi"), predict(p)))} for n, p in profiles]
     # Calibration: over the whole sample the average prediction must equal the observed rate.
     # (A household with median income sits well below that average, because stock
     # ownership was concentrated among high incomes.)
     chk.near("Average prediction equals observed rate", avg_prob(X, beta, w),
              np.average(s["own_stock"], weights=w), 1e-8)
-    return ame, model, checks
+    chk.near("AME, 65 or older", by["age_group", "65+"]["est"], 13.15, 0.01)
+    today = CPI_NOW / CPI_1949
+    dollars = {"median_income": median_income, "median_income_today": int(round(median_income * today / 1000) * 1000),
+               "multiplier": r(today), "year": CPI_YEAR, "source": "BLS CPI-U"}
+    return ame, model, checks, dollars
 
 
 def race_counterfactual(df, chk):
@@ -548,8 +563,10 @@ def race_counterfactual(df, chk):
     chk.near("Observed Black stockholders", observed, 0, 0)
     chk.near("Expected Black stockholders", expected, 5.71, 0.005)
     chk.near("Poisson p", pval, 0.003, 0.0005)
+    white_rate = rate_record(df[df["race"] == "White"], "own_stock")
+    chk.near("Stock ownership, white households", white_rate["rate"], 9.8954, 0.001)
     return {"households": len(black_all), "owners": int(black_all["own_stock"].sum()),
-            "model_households": len(black), "observed": observed, "white_households": len(white),
+            "model_households": len(black), "observed": observed, "white_households": len(white), "white": white_rate,
             "expected": r(expected), "lo": r(expected - Z * se), "hi": r(expected + Z * se),
             "poisson_p": r(pval, 4)}
 
@@ -643,7 +660,7 @@ def main():
     chk = Checks()
     chk.near("Spending units", len(df), 3512, 0)
     chk.near("Total weight", df["weight"].sum(), 100021, 0)
-    ame, model, model_checks = main_model(df, chk)
+    ame, model, model_checks, dollars = main_model(df, chk)
     files = {
         "asset_rates": asset_rates(df, chk),
         "by_income_decile": by_decile(df, chk),
@@ -656,6 +673,7 @@ def main():
         "college_business": college_business(df),
         "model_coefficients": model,
         "model_checks": model_checks,
+        "dollars": dollars,
         "race_counterfactual": race_counterfactual(df, chk),
         "region": region(df, chk),
         "war_bonds": war_bonds(df, chk),

@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { predict, encode, decode, incomeAt, positionOf, describe, formatChance, INCOME } from "../docs/js/model.js";
+import { predict, range, setJob, TYPICAL, encode, decode, incomeAt, positionOf, describe, formatChance, INCOME } from "../docs/js/model.js";
 import { numberFor } from "../docs/js/format.js";
 import { stamped } from "../tools/stamp.mjs";
 
@@ -15,7 +15,25 @@ const model = data.model_coefficients;
 
 test("calculator matches the Python predictions", () => {
   assert.ok(data.model_checks.length >= 3);
-  for (const c of data.model_checks) assert.ok(Math.abs(predict(model, c.inputs) - c.probability) < 1e-6, c.name);
+  for (const c of data.model_checks) {
+    assert.ok(Math.abs(predict(model, c.inputs) - c.probability) < 1e-6, c.name);
+    const [lo, hi] = range(model, c.inputs);
+    assert.ok(Math.abs(lo - c.lo) < 1e-4 && Math.abs(hi - c.hi) < 1e-4, `${c.name}: range`);
+  }
+});
+
+test("calculator opens on the typical household from the data", () => {
+  assert.deepEqual(TYPICAL, data.model_checks[0].inputs);
+  assert.equal(TYPICAL.income, data.dollars.median_income);
+});
+
+test("the business answer follows the job, but keeps the reader's own choice", () => {
+  const yes = { ...TYPICAL, owns_business: 1 };
+  let [p, byJob] = setJob(TYPICAL, "Self-employed business", false);
+  assert.equal(p.owns_business, 1);
+  assert.equal(setJob(p, "Retired", byJob)[0].owns_business, 0);
+  [p, byJob] = setJob(yes, "Self-employed business", false);
+  assert.equal(setJob(p, "Retired", byJob)[0].owns_business, 1);
 });
 
 test("share links survive a round trip for every category", () => {
@@ -52,6 +70,10 @@ test("every number written in the page text matches the data", () => {
 test("file versions are current (if not, run: node tools/stamp.mjs)", () => {
   const page = read("index.html");
   assert.ok(stamped(page) === page);
+});
+
+test("the page loads no scripts from other sites", () => {
+  assert.doesNotMatch(read("index.html"), /<script[^>]+src="https?:/);
 });
 
 test("no placeholders are left on the page", () => {

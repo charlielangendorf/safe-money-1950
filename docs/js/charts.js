@@ -17,12 +17,18 @@ export function reveal(el) {
   seen.observe(el);
 }
 
-// Draw now, and again whenever the width changes.
+// Draw now, again whenever the width changes, and narrower for paper so the labels stay readable.
+const PAPER_WIDTH = 640;
 export function responsive(el, draw) {
   let width = 0;
   const check = w => { if (w && w !== width) { width = w; draw(w); } };
   check(Math.floor(el.clientWidth));
   new ResizeObserver(([entry]) => check(Math.floor(entry.contentRect.width))).observe(el);
+  addEventListener("beforeprint", () => {
+    const room = el.closest(".panels") ? PAPER_WIDTH / 2 - 20 : PAPER_WIDTH;   // panels print two across
+    if (width > room) draw(room);
+  });
+  addEventListener("afterprint", () => { if (width) draw(width); });
   reveal(el);
 }
 
@@ -167,7 +173,7 @@ export function holes(el, { total, filled, columns, label, gap = 4, step = 0, fr
   const w = 10, h = 19, lines = Math.ceil(total / columns);
   let svg = el.querySelector("svg");
   if (!svg) {
-    const marks = d3.range(total).map(i =>
+    const marks = Array.from({ length: total }, (_, i) =>
       `<rect class="slot" x="${(i % columns) * (w + gap)}" y="${Math.floor(i / columns) * (h + gap)}" width="${w}" height="${h}"/>`);
     el.insertAdjacentHTML("afterbegin",
       `<svg role="img" viewBox="-1 -1 ${columns * (w + gap) - gap + 2} ${lines * (h + gap) - gap + 2}">${marks.join("")}</svg>`);
