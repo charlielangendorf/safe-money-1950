@@ -11,8 +11,11 @@ import race from "./race.js";
 const FILES = ["asset_rates", "by_income_decile", "concentration", "explorer", "edu_by_income", "ame", "asset_college_effects",
   "stock_type_model", "college_business", "model_coefficients", "race_counterfactual", "region", "war_bonds", "card_layout"];
 
+// The data carries the same version as this script (see tools/stamp.mjs).
+const version = new URL(import.meta.url).search;
+
 async function load(name) {
-  const res = await fetch(`data/${name}.json`);
+  const res = await fetch(`data/${name}.json${version}`);
   if (!res.ok) throw new Error(`${name}.json: ${res.status}`);
   return [name, await res.json()];
 }
@@ -20,7 +23,9 @@ const data = Object.fromEntries(await Promise.all(FILES.map(load)));
 // Label widths are measured, so give the fonts a moment to arrive.
 await Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 1200))]);
 
-document.querySelectorAll("[data-num]").forEach(n => { n.textContent = numberFor(data, n.dataset.num); });
+document.querySelectorAll("[data-num]").forEach(n => {
+  try { n.textContent = numberFor(data, n.dataset.num); } catch (err) { console.error(err); }   // the page text already holds the number
+});
 for (const section of [punchcard, assets, income, explorer, education, kinds, calculator, race]) {
   try { section(data); } catch (err) { console.error(err); }   // one broken chart must not take down the rest
 }

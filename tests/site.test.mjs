@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { predict, encode, decode, incomeAt, positionOf, describe, formatChance, INCOME } from "../docs/js/model.js";
 import { numberFor } from "../docs/js/format.js";
+import { stamped } from "../tools/stamp.mjs";
 
 const docs = new URL("../docs/", import.meta.url);
 const read = path => readFileSync(new URL(path, docs), "utf8");
@@ -46,6 +47,11 @@ test("every number written in the page text matches the data", () => {
   const found = [...read("index.html").matchAll(/data-num="([^"]+)">([^<]*)</g)];
   assert.ok(found.length >= 20);
   for (const [, spec, text] of found) assert.equal(text, numberFor(data, spec), spec);
+});
+
+test("file versions are current (if not, run: node tools/stamp.mjs)", () => {
+  const page = read("index.html");
+  assert.ok(stamped(page) === page);
 });
 
 test("no placeholders are left on the page", () => {

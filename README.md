@@ -17,6 +17,7 @@ In early 1950, 9.2% of American households owned any stock. The site shows where
 | `analysis/scf1950_parse.py` | The punchcard parser, checked against ICPSR's printed tables. |
 | `analysis/build_data.py` | Rebuilds `docs/data/` and stops if any reference value from the papers fails to match. |
 | `analysis/check_no_microdata.py` | Checks that nothing at household level is about to be published. |
+| `tools/stamp.mjs` | Run after any change to the site. It keeps browsers from mixing old and new files. |
 | `tests/` | Checks the calculator against Python, and the numbers in the page text against the data. |
 
 ## The survey data is not here
@@ -43,6 +44,7 @@ ICPSR's terms of use do not allow redistributing it. Groups of fewer than 10 sur
    .venv/bin/pip install -r analysis/requirements.txt
    .venv/bin/python analysis/build_data.py
    .venv/bin/python analysis/check_no_microdata.py
+   node tools/stamp.mjs
    node --test tests/site.test.mjs
    ```
 
